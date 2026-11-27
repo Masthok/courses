@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Courses en 1 clic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+/* Direction : appli de courses pensée pour le pouce, grosses zones à toucher, un vert frais, fond clair. */
+:root {
+  --bg: #F4F7F3;
+  --surface: #FFFFFF;
+  --ink: #1B2A22;
+  --muted: #55655C;
+  --line: #D5DFD8;
+  --accent: #2F7D5B;
+  --on-accent: #FFFFFF;
+  --accent-soft: #DDEFE5;
+  --accent-ink: #1F5E43;
+  --done: #E8EEE9;
+  --danger: #A3321F;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1713; --surface: #17221C; --ink: #E8F0EB; --muted: #9DB0A5; --line: #2A3A31;
+    --accent: #3C9C75; --on-accent: #06140D; --accent-soft: #1E3A2D; --accent-ink: #A8E0C4;
+    --done: #131D17; --danger: #F09A8A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1713; --surface: #17221C; --ink: #E8F0EB; --muted: #9DB0A5; --line: #2A3A31;
+  --accent: #3C9C75; --on-accent: #06140D; --accent-soft: #1E3A2D; --accent-ink: #A8E0C4;
+  --done: #131D17; --danger: #F09A8A; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.4; }
+#app { height: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; }
+.top { padding: 24px 20px 8px; display: flex; align-items: center; gap: 6px; }
+.top.with-back { padding-left: 10px; }
+h1 { margin: 0; font-family: var(--font-display); font-size: 30px; line-height: 1.15; font-weight: 700; text-wrap: balance; }
+.sub { margin: 0; padding: 0 20px 8px; color: var(--muted); font-size: 16px; }
+.main { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 20px 16px; display: flex; flex-direction: column; gap: 10px; }
+.foot { padding: 14px 20px 24px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
+button, a.btn { font: inherit; cursor: pointer; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 18px; border-radius: 16px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); font-size: 18px; font-weight: 600; width: 100%; }
+.btn.ghost { background: transparent; color: var(--accent-ink); }
+.btn.danger { background: transparent; border-color: transparent; color: var(--danger); min-height: 48px; font-size: 16px; }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.btn.dashed { background: transparent; border-style: dashed; color: var(--accent-ink); font-size: 17px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.icon-btn { width: 48px; height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--muted); border-radius: 14px; }
+.icon-btn.ink { color: var(--ink); }
+.row { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 8px 6px 8px 16px; min-height: 72px; }
+.row.on { border-color: var(--accent); }
+.row label { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; cursor: pointer; }
+.row .name { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.row .meta { font-size: 14px; color: var(--muted); }
+.stack { display: flex; flex-direction: column; gap: 2px; }
+input[type="checkbox"] { width: 28px; height: 28px; accent-color: var(--accent); flex-shrink: 0; margin: 0; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 15px; font-weight: 600; }
+input[type="text"] { height: 56px; width: 100%; border: 2px solid var(--line); border-radius: 14px; padding: 0 16px; font: inherit; font-size: 18px; background: var(--surface); color: var(--ink); }
+.ing { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface); border-radius: 14px; padding: 2px 2px 2px 16px; min-height: 52px; }
+.ing span { overflow-wrap: anywhere; }
+.add { display: flex; gap: 10px; align-items: flex-end; }
+.add .field { flex: 1; min-width: 0; }
+.add-btn { width: 56px; height: 56px; border: 0; border-radius: 14px; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; }
+.section-title { margin: 8px 4px 0; font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.msg { margin: 0; min-height: 20px; font-size: 15px; font-weight: 600; color: var(--danger); }
+.item { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: 16px; padding: 0 16px; min-height: 60px; cursor: pointer; }
+.item .label { flex: 1; font-size: 19px; font-weight: 500; overflow-wrap: anywhere; }
+.item.done { background: var(--done); }
+.item.done .label { color: var(--muted); text-decoration: line-through; }
+.badge { font-size: 16px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); border-radius: 10px; padding: 4px 10px; }
+.progress { padding: 0 20px 10px; display: flex; align-items: center; gap: 12px; }
+.bar { flex: 1; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.bar > div { height: 100%; background: var(--accent); }
+.progress span { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.empty { margin: 24px 4px; color: var(--muted); font-size: 18px; text-align: center; }
+@media (prefers-reduced-motion: no-preference) { .bar > div { transition: width 0.2s ease; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- LOGIQUE PURE : aucune interface ici, juste des fonctions qu'on peut tester. -->
+<script id="logic">
+// Met un nom sous une forme comparable : minuscules, sans accents, sans espaces en trop.
+function normalize(s) {
+  return String(s)
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/œ/gi, 'oe').replace(/æ/gi, 'ae')
+    .toLowerCase().replace(/\s+/g, ' ').trim();
+}
+// Regroupe les ingrédients de toutes les listes cochées. Même nom normalisé = une seule ligne avec un compteur.
+function buildShoppingList(lists, selectedIds) {
+  var seen = {};
+  var out = [];
+  lists.forEach(function (list) {
+    if (selectedIds.indexOf(list.id) === -1) return;
+    list.items.forEach(function (item) {
+      var key = normalize(item);
+      if (!key) return;
+      if (seen[key]) { seen[key].count += 1; }
+      else { seen[key] = { key: key, label: String(item).trim(), count: 1 }; out.push(seen[key]); }
+    });
+  });
+  return out;
+}
+</script>
+
+<script>
+(function () {
+  var KEY = 'courses-en-1-clic';
+
+  function uid() { return 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function seed() {
+    return {
+      lists: [
+        { id: uid(), name: 'Hachis parmentier', items: ['Bœuf haché', 'Pommes de terre', 'Oignon', 'Lait', 'Beurre', 'Gruyère râpé', 'Muscade'] },
+        { id: uid(), name: 'Basique hebdo', items: ['Lait', 'Œufs', 'Pain', 'Oignon', 'Carottes', 'Beurre'] },
+        { id: uid(), name: 'Soirée raclette', items: ['Fromage à raclette', 'Pommes de terre', 'Charcuterie', 'Cornichons', 'Oignon'] }
+      ],
+      selected: [], generated: null, checked: {}
+    };
+  }
+
+  // Les données vivent dans le navigateur de cet appareil (localStorage). Elles peuvent disparaître : voir la phase 4.
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && Array.isArray(s.lists)) {
+          return { lists: s.lists, selected: s.selected || [], generated: s.generated || null, checked: s.checked || {} };
+        }
+      }
+    } catch (e) {}
+    return seed();
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  var data = load();
+  var ui = { view: 'library', draft: null, message: '', confirmDelete: false, focusKey: null };
+  var app = document.getElementById('app');
+
+  function h(tag, props) {
+    var e = document.createElement(tag);
+    props = props || {};
+    Object.keys(props).forEach(function (k) {
+      var v = props[k];
+      if (k === 'class') e.className = v;
+      else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), v);
+      else if (k === 'checked' || k === 'disabled' || k === 'value') e[k] = v;
+      else e.setAttribute(k, v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var kids = [arguments[i]].flat(Infinity);
+      kids.forEach(function (c) {
+        if (c === null || c === undefined || c === false) return;
+        e.append(c.nodeType ? c : document.createTextNode(c));
+      });
+    }
+    return e;
+  }
+  function icon(svg) { var s = document.createElement('span'); s.setAttribute('aria-hidden', 'true'); s.style.display = 'flex'; s.innerHTML = svg; return s; }
+  var ICON = {
+    back: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+    edit: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    plus: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    close: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+
+  function go(view) { ui.view = view; ui.message = ''; ui.confirmDelete = false; render(); }
+
+  /* ---------- Écran : bibliothèque ---------- */
+  function viewLibrary() {
+    var genBtn = h('button', { class: 'btn', type: 'button', onclick: generate });
+    function refreshGen() {
+      var n = data.selected.length;
+      genBtn.textContent = n ? 'Générer ma liste de courses (' + n + ')' : 'Coche au moins une liste';
+      genBtn.disabled = n === 0;
+    }
+    var rows = data.lists.map(function (list) {
+      var on = data.selected.indexOf(list.id) !== -1;
+      var row = h('div', { class: 'row' + (on ? ' on' : '') });
+      var cb = h('input', { type: 'checkbox', checked: on, 'aria-label': 'Sélectionner ' + list.name });
+      cb.addEventListener('change', function () {
+        var i = data.selected.indexOf(list.id);
+        if (cb.checked && i === -1) data.selected.push(list.id);
+        if (!cb.checked && i !== -1) data.selected.splice(i, 1);
+        row.classList.toggle('on', cb.checked);
+        save(); refreshGen();
+      });
+      var n = list.items.length;
+      row.append(
+        h('label', {}, cb, h('span', { class: 'stack' },
+          h('span', { class: 'name' }, list.name),
+          h('span', { class: 'meta' }, n + (n > 1 ? ' ingrédients' : ' ingrédient')))),
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Modifier ' + list.name, onclick: function () { startEdit(list); } }, icon(ICON.edit))
+      );
+      return row;
+    });
+    refreshGen();
+    return [
+      h('div', { class: 'top' }, h('h1', {}, 'Mes listes')),
+      h('p', { class: 'sub' }, 'Coche les listes de la semaine. Tes listes sont enregistrées sur cet appareil.'),
+      h('div', { class: 'main' },
+        rows.length ? rows : h('p', { class: 'empty' }, 'Aucune liste pour l’instant. Crée la première.'),
+        h('button', { class: 'btn dashed', type: 'button', onclick: function () { startEdit(null); } }, icon(ICON.plus), 'Nouvelle liste')),
+      h('div', { class: 'foot' }, genBtn)
+    ];
+  }
+
+  function generate() {
+    data.generated = buildShoppingList(data.lists, data.selected);
+    data.checked = {};
+    save();
+    go('courses');
+  }
+
+  /* ---------- Écran : création / modification ---------- */
+  function startEdit(list) {
+    ui.draft = list ? { id: list.id, name: list.name, items: list.items.slice() } : { id: null, name: '', items: [] };
+    go('edit');
+  }
+
+  function viewEdit() {
+    var d = ui.draft;
+    var nameInput = h('input', { id: 'nom', type: 'text', value: d.name, placeholder: 'ex. Pâtes bolognaise', autocomplete: 'off' });
+    nameInput.addEventListener('input', function () { d.name = nameInput.value; });
+    var addInput = h('input', { id: 'ajout', type: 'text', placeholder: 'ex. carottes', autocomplete: 'off' });
+    var msg = h('p', { class: 'msg', role: 'status' }, ui.message);
+
+    function addItem(ev) {
+      ev.preventDefault();
+      var v = addInput.value.trim();
+      if (!v) return;
+      var key = normalize(v);
+      if (d.items.some(function (x) { return normalize(x) === key; })) {
+        ui.message = '« ' + v + ' » est déjà dans cette liste.';
+        msg.textContent = ui.message; return;
+      }
+      d.items.push(v); ui.message = ''; ui.focusKey = 'ajout'; render();
+    }
+
+    var ings = d.items.map(function (it, i) {
+      return h('div', { class: 'ing' }, h('span', {}, it),
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Retirer ' + it, onclick: function () { d.items.splice(i, 1); render(); } }, icon(ICON.close)));
+    });
+
+    function saveList() {
+      d.name = d.name.trim();
+      if (!d.name) { ui.message = 'Donne un nom à la liste.'; ui.focusKey = 'nom'; render(); return; }
+      if (d.id) {
+        data.lists = data.lists.map(function (l) { return l.id === d.id ? { id: d.id, name: d.name, items: d.items } : l; });
+      } else {
+        data.lists.push({ id: uid(), name: d.name, items: d.items });
+      }
+      save(); go('library');
+    }
+    function deleteList() {
+      if (!ui.confirmDelete) { ui.confirmDelete = true; render(); return; }
+      data.lists = data.lists.filter(function (l) { return l.id !== d.id; });
+      data.selected = data.selected.filter(function (id) { return id !== d.id; });
+      save(); go('library');
+    }
+
+    return [
+      h('div', { class: 'top with-back' },
+        h('button', { class: 'icon-btn ink', type: 'button', 'aria-label': 'Retour à mes listes', onclick: function () { go('library'); } }, icon(ICON.back)),
+        h('h1', {}, d.id ? 'Modifier la liste' : 'Nouvelle liste')),
+      h('div', { class: 'main' },
+        h('div', { class: 'field' }, h('label', { for: 'nom' }, 'Nom de la liste'), nameInput),
+        h('span', { class: 'section-title' }, 'Ingrédients (' + d.items.length + ')'),
+        ings.length ? ings : h('p', { class: 'meta', style: 'margin:0 4px;color:var(--muted)' }, 'Aucun ingrédient pour l’instant.'),
+        h('form', { class: 'add', onsubmit: addItem },
+          h('div', { class: 'field' }, h('label', { for: 'ajout' }, 'Ajouter un ingrédient'), addInput),
+          h('button', { class: 'add-btn', type: 'submit', 'aria-label': 'Ajouter l’ingrédient' }, icon(ICON.plus))),
+        msg),
+      h('div', { class: 'foot' },
+        h('button', { class: 'btn', type: 'button', onclick: saveList }, 'Enregistrer la liste'),
+        d.id ? h('button', { class: 'btn danger', type: 'button', onclick: deleteList }, ui.confirmDelete ? 'Confirmer la suppression' : 'Supprimer cette liste') : null)
+    ];
+  }
+
+  /* ---------- Écran : liste de courses ---------- */
+  function viewCourses() {
+    var items = data.generated || [];
+    var done = items.filter(function (it) { return data.checked[it.key]; });
+    var todo = items.filter(function (it) { return !data.checked[it.key]; });
+
+    function row(it) {
+      var isDone = !!data.checked[it.key];
+      var cb = h('input', { type: 'checkbox', checked: isDone, 'data-key': it.key });
+      cb.addEventListener('change', function () {
+        if (cb.checked) data.checked[it.key] = true; else delete data.checked[it.key];
+        save(); ui.focusKey = it.key; render();
+      });
+      return h('label', { class: 'item' + (isDone ? ' done' : '') }, cb,
+        h('span', { class: 'label' }, it.label),
+        it.count > 1 ? h('span', { class: 'badge', 'aria-label': 'dans ' + it.count + ' listes' }, '×' + it.count) : null);
+    }
+
+    var names = data.lists.filter(function (l) { return data.selected.indexOf(l.id) !== -1; }).map(function (l) { return l.name; });
+    var pct = items.length ? Math.round(done.length * 100 / items.length) : 0;
+
+    return [
+      h('div', { class: 'top with-back' },
+        h('button', { class: 'icon-btn ink', type: 'button', 'aria-label': 'Retour à mes listes', onclick: function () { go('library'); } }, icon(ICON.back)),
+        h('h1', {}, 'Mes courses')),
+      h('p', { class: 'sub' }, names.join(' + ')),
+      items.length ? h('div', { class: 'progress' },
+        h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(items.length), 'aria-valuenow': String(done.length), 'aria-label': 'Articles dans le panier' }, h('div', { style: 'width:' + pct + '%' })),
+        h('span', {}, done.length + ' sur ' + items.length)) : null,
+      h('div', { class: 'main' },
+        items.length ? [
+          todo.map(row),
+          done.length ? h('p', { class: 'section-title' }, 'Dans le panier') : null,
+          done.map(row)
+        ] : h('p', { class: 'empty' }, 'La liste est vide. Choisis des listes qui contiennent des ingrédients.')),
+      h('div', { class: 'foot' },
+        done.length ? h('button', { class: 'btn ghost', type: 'button', onclick: function () { data.checked = {}; save(); render(); } }, 'Tout décocher') : null,
+        h('button', { class: 'btn ghost', type: 'button', onclick: function () { go('library'); } }, 'Changer de listes'))
+    ];
+  }
+
+  /* ---------- Affichage ---------- */
+  function render() {
+    var parts = ui.view === 'edit' ? viewEdit() : ui.view === 'courses' ? viewCourses() : viewLibrary();
+    app.replaceChildren.apply(app, parts.filter(Boolean));
+    if (ui.focusKey) {
+      var el = ui.focusKey === 'ajout' ? document.getElementById('ajout') :
+               ui.focusKey === 'nom' ? document.getElementById('nom') :
+               app.querySelector('input[data-key="' + (window.CSS && CSS.escape ? CSS.escape(ui.focusKey) : ui.focusKey) + '"]');
+      if (el) el.focus();
+      ui.focusKey = null;
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
