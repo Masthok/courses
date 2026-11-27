@@ -1,2 +1,2 @@
 # courses
-UN outil experimental fait principalement par IA
+Un outil experimental fait principalement par IA
